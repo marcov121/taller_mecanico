@@ -51,13 +51,15 @@ public class OrdenTrabajoControlador {
     }
     
     public boolean finalizar(int idOrdenTrabajo) {
-        boolean ok = ordenTrabajoService.cambiarEstado(idOrdenTrabajo, "Finalizada");
+        Command comando = new FinalizarOrdenCommand(ordenTrabajoService, idOrdenTrabajo);
+        boolean ok = control.ejecutar(comando);
         if (ok) sujeto.cambiarOrden("FINALIZADA", idOrdenTrabajo);
         return ok;
     }
 
     public boolean cancelar(int idOrdenTrabajo) {
-        boolean ok = ordenTrabajoService.cambiarEstado(idOrdenTrabajo, "Cancelada");
+        Command comando = new CancelarOrdenCommand(ordenTrabajoService, idOrdenTrabajo);
+        boolean ok = control.ejecutar(comando);
         if (ok) sujeto.cambiarOrden("CANCELADA", idOrdenTrabajo);
         return ok;
     }

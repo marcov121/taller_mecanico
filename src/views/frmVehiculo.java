@@ -528,7 +528,7 @@ public class frmVehiculo extends javax.swing.JFrame {
         if (cboMarcaV.getItemCount() > 0) {
             cboMarcaV.setSelectedIndex(0);
         }
-        if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
+        if (perfil.soloDatosPropios()) {
             // el cliente siempre es el mismo; mantener clienteSeleccionado y el campo fijo
             txtClienteV.setText(usuarioSesion.getPersona().getNumeroDocumento());
         } else {
@@ -549,7 +549,7 @@ public class frmVehiculo extends javax.swing.JFrame {
     }
     
     void cargarTablaVehiculos() {
-        if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
+        if (perfil.soloDatosPropios()) {
             vehiculosActuales = vehControlador.listarPorPersona(perfil.getPersona().getIdPersona());
         } else {
             vehiculosActuales = vehControlador.listarTodos();

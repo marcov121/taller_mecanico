@@ -372,7 +372,7 @@ public class frmReserva extends javax.swing.JFrame {
     
     void cargarTablaReservas() {
         List<ReservaDetalle> reservas;
-        if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
+        if (perfil.soloDatosPropios()) {
             reservas = reservaControlador.listarPorPersona(perfil.getPersona().getIdPersona());
         } else {
             reservas = reservaControlador.listarTodas();

@@ -67,7 +67,7 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
         this();
         this.usuarioSesion = usuarioSesion;
         this.perfil = factory.RolFactory.para(usuarioSesion).crearPerfil(usuarioSesion);
-        if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
+        if (perfil.soloDatosPropios()) {
             configurarVistaCliente();
             cargarTablaOrdenes();
         }
@@ -655,7 +655,7 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
     void cargarTablaOrdenes() {
         tblOrdenTrabajo.setDefaultEditor(Object.class, null);
         List<OrdenTrabajoDetalle> ordenes;
-        if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
+        if (perfil.soloDatosPropios()) {
             ordenes = ordenTrabajoControlador.listarPorPersona(perfil.getPersona().getIdPersona());
         } else {
             ordenes = ordenTrabajoControlador.listarTodas();
