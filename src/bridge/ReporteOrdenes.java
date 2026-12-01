@@ -4,7 +4,6 @@
  */
 package bridge;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import models.entities.OrdenTrabajoDetalle;
@@ -26,18 +25,43 @@ public class ReporteOrdenes extends Reporte {
     }
     
     @Override
-    public File generar() throws Exception {
-        String[] columnas = {"#OT", "Placa", "Cliente", "Mecánico", "Estado", "Fecha ingreso", "Total S/."};
-        List<String[]> filas = new ArrayList<>();
-        double total = 0;
+    public String getTitulo() {
+        return "Reporte de Ordenes de Trabajo";
+    }
+    
+    @Override
+    public String getPeriodo() {
+        return "Periodo: " + desde + " al " + hasta + " | Estado: " + estado;
+    }
+    
+    @Override
+    public String[] getColumnas() {
+        return new String[] {"#OT", "Placa", "Cliente", "Mecánico", "Estado", "Fecha ingreso", "Total S/."};
+    }
+    
+    @Override
+    public List<Object[]> getFilas() {
+        List<Object[]> filas = new ArrayList<>();
         for (OrdenTrabajoDetalle o : datos) {
-            filas.add(new String[] {
-                String.valueOf(o.getIdOrdenTrabajo()), o.getPlacaVehiculo(), o.getClienteNombreCompleto(), o.getMecanicoNombreCompleto(),
+            filas.add(new Object[] {
+                o.getIdOrdenTrabajo(), o.getPlacaVehiculo(), o.getClienteNombreCompleto(), o.getMecanicoNombreCompleto(),
                 o.getEstado(), o.getFechaIngreso(), String.format("%.2f", o.getTotal())
             });
-            total += o.getTotal();
         }
-        return formato.exportar("Reporte de Órdenes de Trabajo", "Periodo: " + desde + " al " + hasta + " | Estado: " + estado,
-                columnas, filas, "TOTAL GENERAL: " + String.format("%.2f", total));
+        return filas;
+    }
+    
+    private double total() {
+        return datos.stream().mapToDouble(OrdenTrabajoDetalle::getTotal).sum();
+    }
+    
+    @Override
+    public String getResumen() {
+        return "TOTAL GENERAL: " + String.format("%.2f", total());
+    }
+    
+    @Override
+    public String getResumenPantalla() {
+        return String.format(" %d registros | Total general: S/. %.2f", datos.size(), total());
     }
 }

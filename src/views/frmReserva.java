@@ -213,7 +213,7 @@ public class frmReserva extends javax.swing.JFrame {
         clienteSeleccionado = persona;
         cargarVehiculosCliente();
         cargarHorariosDisponibles();
-        JOptionPane.showMessageDialog(this, "Cliente encontrado: " + persona.getNombres() + " " + persona.getApellidos(),
+        JOptionPane.showMessageDialog(this, "Cliente encontrado: " + persona.getNombreCompleto(),
                 "Cliente seleccionado", JOptionPane.INFORMATION_MESSAGE);
     }//GEN-LAST:event_btnBuscarActionPerformed
 

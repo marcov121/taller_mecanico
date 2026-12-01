@@ -16,7 +16,7 @@ import java.util.List;
 public class FormatoPdf implements FormatoReporte {
 
     @Override
-    public File exportar(String titulo, String periodo, String[] columnas, List<String[]> filas, String pie) throws Exception {
+    public File exportar(String titulo, String periodo, String[] columnas, List<Object[]> filas, String pie) throws Exception {
         File archivo = File.createTempFile("reporte_", ".pdf");
         Document doc = new Document(PageSize.A4.rotate(), 36, 36, 54, 36);
         PdfWriter.getInstance(doc, new FileOutputStream(archivo));
@@ -27,9 +27,9 @@ public class FormatoPdf implements FormatoReporte {
         doc.add(Chunk.NEWLINE);
         PdfPTable tabla = new PdfPTable(columnas.length);
         tabla.setWidthPercentage(100);
-        for (String[] fila : filas) {
-            for (String valor : fila) {
-                tabla.addCell(valor);
+        for (Object[] fila : filas) {
+            for (Object valor : fila) {
+                tabla.addCell(String.valueOf(valor));
             }
         }
         doc.add(tabla);

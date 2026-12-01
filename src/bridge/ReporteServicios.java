@@ -1,18 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package bridge;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import models.entities.ReporteServicioItem;
 
-/**
- *
- * @author marco
- */
 public class ReporteServicios extends Reporte {
     private final List<ReporteServicioItem> datos;
     private final String desde, hasta;
@@ -25,16 +16,44 @@ public class ReporteServicios extends Reporte {
     }
 
     @Override
-    public File generar() throws Exception {
-        String[] columnas = {"Servicio", "Veces solicitado", "Unidades", "Ingresos S/."};
-        List<String[]> filas = new ArrayList<>();
-        double total = 0;
+    public String getTitulo() {
+        return "Servicios más solicitados";
+    }
+
+    @Override
+    public String getPeriodo() {
+        return "Periodo: " + desde + " al " + hasta;
+    }
+
+    @Override
+    public String[] getColumnas() {
+        return new String[] {"Servicio", "Veces solicitado", "Unidades", "Ingresos S/."};
+    }
+
+    @Override
+    public List<Object[]> getFilas() {
+        List<Object[]> filas = new ArrayList<>();
         for (ReporteServicioItem s : datos) {
-            filas.add(new String[] {
-                s.getServicio(), String.valueOf(s.getVecesSolicitado()), String.valueOf(s.getTotalUnidades()), String.format("%.2f", s.getTotalIngresos())
+            filas.add(new Object[] {
+                s.getServicio(), s.getVecesSolicitado(), s.getTotalUnidades(),
+                String.format("%.2f", s.getTotalIngresos())
             });
-            total += s.getTotalIngresos();
         }
-        return formato.exportar("Servicios más solicitados", "Periodo: " + desde + " al " + hasta, columnas, filas, "TOTAL INGRESOS: " + String.format("%.2f", total));
+        return filas;
+    }
+    
+    private double ingresos() {
+        return datos.stream().mapToDouble(ReporteServicioItem::getTotalIngresos).sum();
+    }
+
+    @Override
+    public String getResumen() {
+        return "TOTAL INGRESOS: " + String.format("%.2f", ingresos());
+    }
+
+    @Override
+    public String getResumenPantalla() {
+        long populares = datos.stream().filter(s -> s.getVecesSolicitado() > 1).count();
+        return String.format(" %d servicios | %d solicitados más de 1 vez | Ingresos: S/. %.2f", datos.size(), populares, ingresos());
     }
 }

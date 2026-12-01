@@ -6,6 +6,7 @@ package views;
 
 import controllers.OrdenTrabajoControlador;
 import controllers.ReservaControlador;
+import factory.OrdenFactory;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -304,20 +305,12 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
         }
         
         Mecanico mecanico = (Mecanico) cboMecanico.getSelectedItem();
-        OrdenTrabajo orden = OrdenTrabajo.builder()
-                .vehiculo(vehiculoEncontrado.getIdVehiculo())
-                .mecanico(mecanico.getIdPersona())
-                .observacion(observacion)
-                .reserva(idReservaSeleccionada)
-                .build();
+        OrdenTrabajo orden = OrdenFactory.crearOrden(vehiculoEncontrado, mecanico, observacion, idReservaSeleccionada);
         
         int idOT = ordenTrabajoControlador.registrarCompleta(orden, esServicio, items);
         if (idOT <= 0) {
             JOptionPane.showMessageDialog(this, "No se pudo registrar la orden de trabajo", "Error", JOptionPane.ERROR_MESSAGE);
             return;
-        }
-        if (idReservaSeleccionada != null) {
-            reservaControlador.convertirAOrden(idReservaSeleccionada);
         }
         JOptionPane.showMessageDialog(this, 
                 "Orden registrada | Total: S/. " + String.format("%.2f", ItemOrden.total(items)), "Éxito", JOptionPane.INFORMATION_MESSAGE);
@@ -330,7 +323,7 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
         for (int i=0; i<modelo.getRowCount(); i++) {
             if (Boolean.TRUE.equals(modelo.getValueAt(i, 0))) {
                 Servicio s = serviciosCargados.get(i);
-                items.add(new ItemOrden(s.getIdServicio(), 1, s.getPrecioBase()));
+                items.add(OrdenFactory.itemDeServicio(s));
             }
         }
         return items;
@@ -343,13 +336,13 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
             int cantidad = parseCantidad(modelo.getValueAt(i, 0));
             if (cantidad <= 0) continue;
             Producto p = productosCargados.get(i);
-            if (cantidad > p.getStock()) {
+            if (!p.hayStock(cantidad)) {
                 JOptionPane.showMessageDialog(this, 
                         "Stock insuficiente para: " + p.getDescripcion() + " (disponible: " + p.getStock() + ")",
                         "Stock insuficiente", JOptionPane.WARNING_MESSAGE);
                 return null;
             }
-            items.add(new ItemOrden(p.getIdProducto(), cantidad, p.getPrecioVenta()));
+            items.add(OrdenFactory.itemDeProducto(p, cantidad));
         }
         return items;
     }

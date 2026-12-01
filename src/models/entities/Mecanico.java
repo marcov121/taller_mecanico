@@ -30,7 +30,7 @@ public class Mecanico extends Persona {
 
     @Override
     public String toString() {
-        return nombres + " " + apellidos;
+        return getNombreCompleto();
     }
     
     // Prototype + Liskov: devuelve un Mecanico (retorno covariante) y copia su propia lista,

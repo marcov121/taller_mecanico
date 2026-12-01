@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package views;
 
 import controllers.ReporteControlador;
@@ -84,85 +80,24 @@ public class frmReportes extends javax.swing.JFrame {
     // en cada botón dentro del designer
     // =========================================================================
 
-    void cargarVistaPrevia() {
-        if (!validarFechas()) return;
-        String tipo = (String) cboTipoReporte.getSelectedItem();
-        if (R_ORDENES.equals(tipo)) {
-            cargarPreviaOrdenes();
-        } else if (R_SERVICIOS.equals(tipo)) {
-            cargarPreviaServicios();
-        }
-    }
-
-    void cargarPreviaOrdenes() {
-        String desde  = getFecha(dcFechaDesde);
-        String hasta  = getFecha(dcFechaHasta);
-        String estado = (String) cboEstado.getSelectedItem();
-
-        List<OrdenTrabajoDetalle> datos =
-                controlador.listarOrdenesParaReporte(desde, hasta, estado);
-
-        modeloTabla.setColumnIdentifiers(new Object[]{
-            "#OT", "Placa", "Cliente", "Mecánico", "Estado", "Fecha ingreso", "Total S/."
-        });
-        modeloTabla.setRowCount(0);
-
-        // Stream + lambda: convierte cada objeto en fila y la agrega a la tabla
-        datos.stream()
-             .map(o -> new Object[]{
-                 o.getIdOrdenTrabajo(),
-                 o.getPlacaVehiculo(),
-                 o.getClienteNombreCompleto(),
-                 o.getMecanicoNombreCompleto(),
-                 o.getEstado(),
-                 o.getFechaIngreso(),
-                 String.format("%.2f", o.getTotal())
-             })
-             .forEach(modeloTabla::addRow);
-
-        // Stream para calcular el total general
-        double total = datos.stream()
-                            .mapToDouble(OrdenTrabajoDetalle::getTotal)
-                            .sum();
-
-        lblStatus.setText(String.format("  %d registros  |  Total general: S/. %.2f",
-                datos.size(), total));
-    }
-
-    void cargarPreviaServicios() {
+    private bridge.Reporte crearReporte() {
         String desde = getFecha(dcFechaDesde);
         String hasta = getFecha(dcFechaHasta);
-
-        List<ReporteServicioItem> datos =
-                controlador.listarServiciosMasSolicitados(desde, hasta);
-
-        modeloTabla.setColumnIdentifiers(new Object[]{
-            "Servicio", "Veces solicitado", "Unidades", "Ingresos S/."
-        });
+        bridge.FormatoReporte formato = new bridge.FormatoPdf();
+        if (R_ORDENES.equals(cboTipoReporte.getSelectedItem())) {
+            String estado = (String) cboEstado.getSelectedItem();
+            return new bridge.ReporteOrdenes(controlador.listarOrdenesParaReporte(desde, hasta, estado), desde, hasta, estado, formato);
+        }
+        return new bridge.ReporteServicios(controlador.listarServiciosMasSolicitados(desde, hasta), desde, hasta, formato);
+    }
+    
+    void cargarVistaPrevia() {
+        if (!validarFechas()) return;
+        bridge.Reporte reporte = crearReporte();
+        modeloTabla.setColumnIdentifiers(reporte.getColumnas());
         modeloTabla.setRowCount(0);
-
-        // Stream + lambda: map a fila y forEach para agregar a la tabla
-        datos.stream()
-             .map(s -> new Object[]{
-                 s.getServicio(),
-                 s.getVecesSolicitado(),
-                 s.getTotalUnidades(),
-                 String.format("%.2f", s.getTotalIngresos())
-             })
-             .forEach(modeloTabla::addRow);
-
-        // Stream para calcular total de ingresos del período
-        double totalIngresos = datos.stream()
-                                    .mapToDouble(ReporteServicioItem::getTotalIngresos)
-                                    .sum();
-
-        // Stream + filter: cuántos servicios se solicitaron más de una vez
-        long populares = datos.stream()
-                              .filter(s -> s.getVecesSolicitado() > 1)
-                              .count();
-
-        lblStatus.setText(String.format("  %d servicios  |  %d solicitados más de 1 vez  |  Ingresos: S/. %.2f",
-                datos.size(), populares, totalIngresos));
+        reporte.getFilas().forEach(modeloTabla::addRow);
+        lblStatus.setText(reporte.getResumenPantalla());
     }
 
     void generarPdf() {
@@ -174,27 +109,10 @@ public class frmReportes extends javax.swing.JFrame {
             return;
         }
 
-        String tipo = (String) cboTipoReporte.getSelectedItem();
-
         new SwingWorker<File, Void>() {
             @Override
             protected File doInBackground() throws Exception {
-                String desde = getFecha(dcFechaDesde);
-                String hasta = getFecha(dcFechaHasta);
-                // Bridge: el reporte (abstracción) recibe el formato (implementación)
-                bridge.FormatoReporte formato = new bridge.FormatoPdf();
-                if (R_ORDENES.equals(tipo)) {
-                    String estado = (String) cboEstado.getSelectedItem();
-                    return new bridge.ReporteOrdenes(
-                            controlador.listarOrdenesParaReporte(desde, hasta, estado),
-                            desde, hasta, estado, formato
-                    ).generar();
-                } else {
-                    return new bridge.ReporteServicios(
-                            controlador.listarServiciosMasSolicitados(desde, hasta),
-                            desde, hasta, formato
-                    ).generar();
-                }
+                return crearReporte().generar();
             }
 
             @Override

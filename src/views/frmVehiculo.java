@@ -377,7 +377,7 @@ public class frmVehiculo extends javax.swing.JFrame {
         }
         
         clienteSeleccionado = persona;
-        JOptionPane.showMessageDialog(this, "Cliente encontrado: " + persona.getNombres() + " " + persona.getApellidos(), "Cliente seleccionado", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, "Cliente encontrado: " + persona.getNombreCompleto(), "Cliente seleccionado", JOptionPane.INFORMATION_MESSAGE);
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnEditarVActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarVActionPerformed

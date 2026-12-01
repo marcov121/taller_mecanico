@@ -27,6 +27,7 @@ public class OrdenTrabajoControlador {
     private OrdenTrabajoService ordenTrabajoService;
     private ControlOrdenes control = new ControlOrdenes();
     private final OrdenSujeto sujeto = OrdenSujeto.getInstancia();
+    private final ReservaControlador reservaControlador = new ReservaControlador();
     
     public OrdenTrabajoControlador() {
         this.ordenTrabajoService = new OrdenTrabajoService();
@@ -99,7 +100,12 @@ public class OrdenTrabajoControlador {
     
     public int registrarCompleta(OrdenTrabajo orden, boolean esServicio, List<ItemOrden> items) {
         int idGenerado = ordenTrabajoService.registrarOrdenCompleta(orden, esServicio, items);
-        if (idGenerado > 0) orden.setIdOrdenTrabajo(idGenerado);
+        if (idGenerado > 0) {
+            orden.setIdOrdenTrabajo(idGenerado);
+            if (orden.getIdReserva() != null) {
+                reservaControlador.convertirAOrden(orden.getIdReserva());
+            }
+        }
         return idGenerado;
     }
 }

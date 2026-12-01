@@ -113,4 +113,8 @@ public class Persona implements Cloneable {
         this.direccion = m.getDireccion();
         this.sexo = m.getSexo();
     }
+    
+    public String getNombreCompleto() {
+        return nombres + " " + apellidos;
+    }
 }

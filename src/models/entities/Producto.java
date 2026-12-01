@@ -18,4 +18,8 @@ public class Producto {
     public void setDescripcion(String v){ descripcion = v; }
     public void setPrecioVenta(double v){ precioVenta = v; }
     public void setStock(int v)         { stock       = v; }
+    
+    public boolean hayStock(int cantidad) {
+        return cantidad <= stock;
+    }
 }

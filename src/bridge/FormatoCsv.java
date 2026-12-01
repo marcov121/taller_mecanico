@@ -14,18 +14,18 @@ import java.util.List;
  */
 public class FormatoCsv implements FormatoReporte {
     @Override
-    public File exportar(String titulo, String periodo, String[] columnas, List<String[]> filas, String pie) throws Exception {
+    public File exportar(String titulo, String periodo, String[] columnas, List<Object[]> filas, String pie) throws Exception {
         File archivo = File.createTempFile("reporte_", ".csv");
         try (PrintWriter out = new PrintWriter(archivo, "UTF-8")) {
             out.print('\uFEFF');
             out.println(celda(titulo));
             out.println(celda(periodo));
             out.println(String.join(",", columnas));
-            for (String[] fila : filas) {
+            for (Object[] fila : filas) {
                 StringBuilder linea = new StringBuilder();
                 for (int i=0; i<fila.length; i++) {
                     if (i>0) linea.append(',');
-                    linea.append(celda(fila[i]));
+                    linea.append(celda(String.valueOf(fila[i])));
                 }
                 out.println(linea);
             }

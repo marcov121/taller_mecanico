@@ -1,21 +1,23 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package bridge;
 
 import java.io.File;
+import java.util.List;
 
-/**
- *
- * @author marco
- */
 public abstract class Reporte {
-    protected FormatoReporte formato;
-    
+    protected final FormatoReporte formato;
+
     public Reporte(FormatoReporte formato) {
         this.formato = formato;
     }
-    
-    public abstract File generar() throws Exception;
+
+    public abstract String getTitulo();
+    public abstract String getPeriodo();
+    public abstract String[] getColumnas();
+    public abstract List<Object[]> getFilas();
+    public abstract String getResumen();
+    public abstract String getResumenPantalla();
+
+    public File generar() throws Exception {
+        return formato.exportar(getTitulo(), getPeriodo(), getColumnas(), getFilas(), getResumen());
+    }
 }
