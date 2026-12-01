@@ -33,6 +33,7 @@ public class frmReserva extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmReserva.class.getName());
 
     private models.entities.Usuario usuarioSesion;
+    private factory.PerfilAcceso perfil = new factory.PerfilAdministrador(null);
     
     /**
      * Creates new form frmReserva
@@ -50,7 +51,8 @@ public class frmReserva extends javax.swing.JFrame {
     public frmReserva(models.entities.Usuario usuarioSesion) {
         this();
         this.usuarioSesion = usuarioSesion;
-        if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
+        this.perfil = factory.RolFactory.para(usuarioSesion).crearPerfil(usuarioSesion);
+        if (perfil.soloDatosPropios()) {
             models.entities.Persona p = usuarioSesion.getPersona();
             txtCliente.setText(p.getNumeroDocumento());
             txtCliente.setEnabled(false);
@@ -371,7 +373,7 @@ public class frmReserva extends javax.swing.JFrame {
     void cargarTablaReservas() {
         List<ReservaDetalle> reservas;
         if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
-            reservas = reservaControlador.listarPorPersona(usuarioSesion.getPersona().getIdPersona());
+            reservas = reservaControlador.listarPorPersona(perfil.getPersona().getIdPersona());
         } else {
             reservas = reservaControlador.listarTodas();
         }

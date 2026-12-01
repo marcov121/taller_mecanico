@@ -28,6 +28,10 @@ public class frmReportes extends javax.swing.JFrame {
     private final ReporteControlador controlador = new ReporteControlador();
     private Usuario usuarioSesion;
     private DefaultTableModel modeloTabla; // no es visual, se gestiona aquí
+    
+    private adapter.SelectorFecha fechaDesde;
+    private adapter.SelectorFecha fechaHasta;
+    private final facade.ReportesFacade reportes = new facade.ReportesFacade();
 
     /**
      * Creates new form frmReportes
@@ -35,6 +39,8 @@ public class frmReportes extends javax.swing.JFrame {
     public frmReportes() {
         initComponents();
         inicializarTabla();
+        fechaDesde = new adapter.JDateChooserAdapter(dcFechaDesde);
+        fechaHasta = new adapter.JDateChooserAdapter(dcFechaHasta);
         // Fijar el tamaño tras el pack() de initComponents para evitar que
         // la tabla mueva/redimensione el formulario al cargar datos
         java.awt.EventQueue.invokeLater(() -> setMinimumSize(getSize()));
@@ -58,15 +64,9 @@ public class frmReportes extends javax.swing.JFrame {
         tblPrevia.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
     }
 
-    // Convierte la fecha del JDateChooser a String "yyyy-MM-dd" para el query SQL
-    private String getFecha(com.toedter.calendar.JDateChooser dc) {
-        if (dc.getDate() == null) return "";
-        return new SimpleDateFormat("yyyy-MM-dd").format(dc.getDate());
-    }
-
     // Valida que ambas fechas estén seleccionadas antes de consultar o generar PDF
     private boolean validarFechas() {
-        if (dcFechaDesde.getDate() == null || dcFechaHasta.getDate() == null) {
+        if (!fechaDesde.tieneFecha() || !fechaHasta.tieneFecha()) {
             JOptionPane.showMessageDialog(this,
                     "Debe seleccionar las fechas Desde y Hasta para continuar.",
                     "Fechas requeridas", JOptionPane.WARNING_MESSAGE);
@@ -81,14 +81,8 @@ public class frmReportes extends javax.swing.JFrame {
     // =========================================================================
 
     private bridge.Reporte crearReporte() {
-        String desde = getFecha(dcFechaDesde);
-        String hasta = getFecha(dcFechaHasta);
-        bridge.FormatoReporte formato = new bridge.FormatoPdf();
-        if (R_ORDENES.equals(cboTipoReporte.getSelectedItem())) {
-            String estado = (String) cboEstado.getSelectedItem();
-            return new bridge.ReporteOrdenes(controlador.listarOrdenesParaReporte(desde, hasta, estado), desde, hasta, estado, formato);
-        }
-        return new bridge.ReporteServicios(controlador.listarServiciosMasSolicitados(desde, hasta), desde, hasta, formato);
+        return reportes.obtenerReporte((String) cboTipoReporte.getSelectedItem(), fechaDesde.getFechaSql(),
+                fechaHasta.getFechaSql(), (String) cboEstado.getSelectedItem());
     }
     
     void cargarVistaPrevia() {

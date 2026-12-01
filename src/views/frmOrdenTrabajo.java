@@ -37,6 +37,7 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmOrdenTrabajo.class.getName());
 
     private models.entities.Usuario usuarioSesion;
+    private factory.PerfilAcceso perfil = new factory.PerfilAdministrador(null);
     
     /**
      * Creates new form frmOrdenTrabajo
@@ -65,6 +66,7 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
     public frmOrdenTrabajo(models.entities.Usuario usuarioSesion) {
         this();
         this.usuarioSesion = usuarioSesion;
+        this.perfil = factory.RolFactory.para(usuarioSesion).crearPerfil(usuarioSesion);
         if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
             configurarVistaCliente();
             cargarTablaOrdenes();
@@ -654,7 +656,7 @@ public class frmOrdenTrabajo extends javax.swing.JFrame {
         tblOrdenTrabajo.setDefaultEditor(Object.class, null);
         List<OrdenTrabajoDetalle> ordenes;
         if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
-            ordenes = ordenTrabajoControlador.listarPorPersona(usuarioSesion.getPersona().getIdPersona());
+            ordenes = ordenTrabajoControlador.listarPorPersona(perfil.getPersona().getIdPersona());
         } else {
             ordenes = ordenTrabajoControlador.listarTodas();
         }

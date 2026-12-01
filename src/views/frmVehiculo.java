@@ -30,6 +30,7 @@ public class frmVehiculo extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(frmVehiculo.class.getName());
     
     private models.entities.Usuario usuarioSesion;
+    private factory.PerfilAcceso perfil = new factory.PerfilAdministrador(null);
     
     /**
      * Creates new form frmVehiculo
@@ -48,7 +49,8 @@ public class frmVehiculo extends javax.swing.JFrame {
     public frmVehiculo(models.entities.Usuario usuarioSesion) {
         this();
         this.usuarioSesion = usuarioSesion;
-        if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
+        this.perfil = factory.RolFactory.para(usuarioSesion).crearPerfil(usuarioSesion);
+        if (perfil.soloDatosPropios()) {
             models.entities.Persona p = usuarioSesion.getPersona();
             clienteSeleccionado = p;
             txtClienteV.setText(p.getNumeroDocumento());
@@ -548,7 +550,7 @@ public class frmVehiculo extends javax.swing.JFrame {
     
     void cargarTablaVehiculos() {
         if (usuarioSesion != null && usuarioSesion.getIdRol() == 1) {
-            vehiculosActuales = vehControlador.listarPorPersona(usuarioSesion.getPersona().getIdPersona());
+            vehiculosActuales = vehControlador.listarPorPersona(perfil.getPersona().getIdPersona());
         } else {
             vehiculosActuales = vehControlador.listarTodos();
         }

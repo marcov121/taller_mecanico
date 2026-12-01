@@ -197,7 +197,7 @@ public class frmLogin extends javax.swing.JFrame {
     void redirigirRol(models.entities.Usuario usuarioAutenticado) {
         
         // FACTORY: se reutiliza MenuFactory en lugar de repetir el switch por rol
-        javax.swing.JFrame siguienteVentana = factory.MenuFactory.crearMenu(usuarioAutenticado);
+        javax.swing.JFrame siguienteVentana = factory.RolFactory.para(usuarioAutenticado).crearMenu(usuarioAutenticado);
         
         // Mostrar la ventana de destino
         siguienteVentana.setLocationRelativeTo(null);
